@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Booze on Hand</title>
+  <meta name="theme-color" content="#1f1a17">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- The Supabase library, loaded straight from a CDN (no install needed). -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Our own code. "defer" means: run after the page's HTML has loaded. -->
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- ============ SIGN-IN SCREEN (shown when nobody is signed in) ============ -->
+  <section id="signin-screen" class="screen" hidden>
+    <h1 class="logo">🍸 Booze on Hand</h1>
+    <form id="signin-form" class="card stack">
+      <label>Email
+        <input type="email" name="email" autocomplete="email" required>
+      </label>
+      <label>Password
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="primary">Sign in</button>
+      <p id="signin-error" class="error" hidden></p>
+    </form>
+  </section>
+
+  <!-- ============ INVENTORY SCREEN (shown once signed in) ============ -->
+  <section id="inventory-screen" class="screen" hidden>
+    <header class="topbar">
+      <h1 class="logo">🍸 Booze on Hand</h1>
+      <button id="signout-button" class="link">Sign out</button>
+    </header>
+
+    <!-- Search and filters -->
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search bottles…" aria-label="Search bottles">
+      <div class="filter-row">
+        <select id="kind-filter" aria-label="Filter by type">
+          <option value="">All types</option>
+          <option value="spirit">Spirits</option>
+          <option value="liqueur">Liqueurs</option>
+          <option value="wine">Wine</option>
+          <option value="bitters">Bitters</option>
+          <option value="syrup">Syrups</option>
+        </select>
+        <label class="toggle">
+          <input id="show-empty" type="checkbox"> Show empty bottles
+        </label>
+      </div>
+    </div>
+
+    <p id="summary" class="muted"></p>
+
+    <!-- app.js fills this in with one group per category -->
+    <main id="bottle-list"></main>
+
+    <button id="add-button" class="fab" aria-label="Add a bottle">＋</button>
+  </section>
+
+  <!-- ============ BOTTLE DETAILS (a pop-up dialog) ============ -->
+  <dialog id="bottle-dialog">
+    <form id="bd-form" class="stack">
+      <header class="dialog-head">
+        <div>
+          <h2 id="bd-title"></h2>
+          <p id="bd-subtitle" class="muted"></p>
+        </div>
+        <button type="button" id="bd-close" class="link" aria-label="Close">✕</button>
+      </header>
+
+      <div>
+        <label for="bd-fill">How full? <strong id="bd-fill-label"></strong></label>
+        <input id="bd-fill" type="range" min="0" max="100" step="5">
+        <div class="quick-fill">
+          <button type="button" data-fill="100">Full</button>
+          <button type="button" data-fill="75">¾</button>
+          <button type="button" data-fill="50">½</button>
+          <button type="button" data-fill="25">¼</button>
+          <button type="button" data-fill="0">Empty</button>
+        </div>
+      </div>
+
+      <label>Where is it?
+        <input id="bd-location" type="text" placeholder="e.g. bar cart, top shelf">
+      </label>
+      <label>Bottle notes
+        <input id="bd-notes" type="text">
+      </label>
+
+      <fieldset class="rating">
+        <legend>Your rating</legend>
+        <div id="bd-stars" class="stars"></div>
+        <textarea id="bd-rating-note" rows="2" placeholder="What did you think?"></textarea>
+      </fieldset>
+
+      <div class="history">
+        <h3>History</h3>
+        <p id="bd-history" class="muted"></p>
+      </div>
+
+      <div class="button-row">
+        <button type="button" id="bd-save" class="primary">Save</button>
+        <button type="button" id="bd-shop">Add to shopping list</button>
+        <button type="button" id="bd-another">Bought another</button>
+      </div>
+      <button type="button" id="bd-delete" class="link danger">Delete this bottle</button>
+    </form>
+  </dialog>
+
+  <!-- ============ ADD A BOTTLE (a pop-up dialog) ============ -->
+  <dialog id="add-dialog">
+    <form id="add-form" class="stack">
+      <header class="dialog-head">
+        <h2>Add a bottle</h2>
+        <button type="button" id="add-close" class="link" aria-label="Close">✕</button>
+      </header>
+      <label>What is it?
+        <select name="ingredient_id" id="add-ingredient" required></select>
+      </label>
+      <label>Brand
+        <input name="brand" type="text" list="brand-suggestions">
+        <datalist id="brand-suggestions"></datalist>
+      </label>
+      <label>Flavor or style <span class="muted">(optional)</span>
+        <input name="flavor" type="text">
+      </label>
+      <div class="two-col">
+        <label>Size (mL)
+          <input name="size_ml" type="number" min="1" value="750">
+        </label>
+        <label>How many?
+          <input name="count" type="number" min="1" value="1">
+        </label>
+      </div>
+      <label>Bought on <span class="muted">(optional)</span>
+        <input name="purchased_on" type="date">
+      </label>
+      <button type="submit" class="primary">Add</button>
+    </form>
+  </dialog>
+
+  <!-- A little message that pops up at the bottom after saving -->
+  <div id="toast" role="status" hidden></div>
+
+</body>
+</html>

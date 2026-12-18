@@ -1,0 +1,205 @@
+/* =====================================================================
+   Booze on Hand styles. Phone first: everything is one column, with
+   big tap targets. Colors live in variables so they're easy to tweak.
+   ===================================================================== */
+
+:root {
+  --bg: #1f1a17;          /* dark walnut */
+  --surface: #2b2420;
+  --surface-2: #362d28;
+  --text: #f4ece4;
+  --muted: #b3a597;
+  --accent: #e0a458;      /* amber, like a good bourbon */
+  --accent-text: #1f1a17;
+  --danger: #e07a6a;
+  --radius: 12px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.screen {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 16px 96px;   /* room at the bottom for the + button */
+}
+
+[hidden] { display: none !important; }
+
+h1, h2, h3 { margin: 0; }
+.logo { font-size: 1.4rem; }
+.muted { color: var(--muted); }
+.error { color: var(--danger); margin: 0; }
+
+/* ---------- Form controls ---------- */
+
+input, select, textarea, button {
+  font: inherit;
+  color: inherit;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid #4a3f38;
+  border-radius: 8px;
+}
+
+input[type="checkbox"] { width: auto; }
+input[type="range"] { padding: 0; accent-color: var(--accent); }
+
+label { display: block; font-size: 0.9rem; color: var(--muted); }
+label > input, label > select, label > textarea { margin-top: 4px; color: var(--text); }
+
+button {
+  cursor: pointer;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #4a3f38;
+  background: var(--surface-2);
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+button.link {
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding: 6px;
+}
+button.danger { color: var(--danger); }
+
+.stack > * + * { margin-top: 14px; }
+.card { background: var(--surface); padding: 20px; border-radius: var(--radius); }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Sign-in ---------- */
+
+#signin-screen { padding-top: 15vh; }
+#signin-screen .logo { text-align: center; margin-bottom: 24px; font-size: 1.8rem; }
+
+/* ---------- Top bar and filters ---------- */
+
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+.filters { position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 1; }
+.filter-row { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+.filter-row select { flex: 1; }
+.toggle { display: flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--text); }
+
+#summary { margin: 4px 0 12px; font-size: 0.9rem; }
+
+/* ---------- Bottle list ---------- */
+
+.group { margin-bottom: 20px; }
+.group h2 { font-size: 1rem; color: var(--accent); margin-bottom: 8px; }
+.count { color: var(--muted); font-weight: normal; font-size: 0.85rem; }
+
+.bottle {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  background: var(--surface);
+  border: none;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 6px;
+}
+.bottle:hover { background: var(--surface-2); }
+.bottle.is-empty { opacity: 0.55; }
+
+.bottle-text { flex: 1; min-width: 0; }
+.bottle-text .muted { display: block; font-size: 0.85rem; }
+.mini-stars { color: var(--accent); font-size: 0.8rem; }
+
+.bottle-fill { width: 76px; text-align: right; font-size: 0.8rem; }
+.bar { height: 6px; background: var(--surface-2); border-radius: 3px; margin-top: 4px; overflow: hidden; }
+.bar > div { height: 100%; background: var(--accent); }
+
+.badge { padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; }
+.badge.sealed { background: #3f5a3a; }
+.badge.empty { background: #5a3a3a; }
+
+.empty-note { text-align: center; margin-top: 40px; }
+
+/* The round + button in the corner */
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 1.6rem;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Pop-up dialogs ---------- */
+
+dialog {
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  background: var(--surface);
+  color: var(--text);
+  border: none;
+  border-radius: var(--radius);
+  padding: 20px;
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+
+.dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.dialog-head h2 { font-size: 1.2rem; }
+.dialog-head p { margin: 2px 0 0; font-size: 0.9rem; }
+
+.quick-fill { display: flex; gap: 6px; margin-top: 8px; }
+.quick-fill button { flex: 1; padding: 8px 0; }
+
+fieldset { border: 1px solid #4a3f38; border-radius: 8px; padding: 10px 12px; }
+legend { color: var(--muted); font-size: 0.9rem; padding: 0 4px; }
+
+.stars { display: flex; gap: 2px; margin-bottom: 8px; }
+.stars button {
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  color: var(--accent);
+  padding: 0 4px;
+}
+
+.history h3 { font-size: 0.9rem; color: var(--muted); font-weight: normal; }
+.history p { margin: 4px 0 0; }
+
+/* ---------- Toast ---------- */
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(90px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  z-index: 10;
+}
