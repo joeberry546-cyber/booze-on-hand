@@ -1,0 +1,66 @@
+﻿ingredient,brand,flavor,size_ml,fill_level,is_sealed,notes,check_this
+Gin,Beehive,,375,0.75,no,,
+Gin,Bombay Sapphire,,375,0,no,,Was 0 full: imported as an empty bottle
+Absinthe,,,750,1,no,,Sheet said 100. Read as full but opened; brand unknown
+Aperol,Aperol,,750,0.75,no,,
+Blue curaçao,Arrow,,750,0.67,no,,
+Butterscotch schnapps,Dr. McGillicuddy's,,750,0.75,no,,Brand spelling fixed
+Orange liqueur,Grand Marnier,,375,0.75,no,,
+Melon liqueur,Midori,,750,0.75,no,,
+Baijiu,Kweichow Moutai,,500,0.75,no,,Moved from Liqueur to Baijiu (Moutai is a Chinese spirit)
+Triple sec,Montezuma,,1000,0.9,no,,
+Herbal liqueur,Ogden's Own,Underground,750,1,yes,,
+Coffee liqueur,,,750,0.9,no,,Brand unknown
+Dark rum,Royal Jamaican,Blackstrap molasses,750,0.2,no,,
+Spiced rum,Sailor Jerry,,375,0.33,no,,
+Spiced rum,Black Heart,,750,1,yes,,
+White rum,Bacardi,Superior,750,1,yes,,Merged with the 1 L bottle below as one product
+White rum,Bacardi,Superior,1000,0.9,no,,
+Overproof rum,Bacardi,151,750,0.75,no,,
+Añejo tequila,El Bastón del Rey,Extra Añejo,750,0.25,no,,
+Añejo tequila,Casamigos,,750,0.9,no,,
+Blanco tequila,Newton,,500,1,yes,,
+Blanco tequila,Milagro,,750,0.9,no,,
+Blanco tequila,Cimarrón,,1000,0.67,no,,
+Mezcal,Wahaka,,750,0.9,no,,Moved out from under Tequila (mezcal is its own spirit)
+Reposado tequila,Don Julio,,700,0.67,no,,
+Vodka,5 Wives,,750,0.67,no,,
+Vodka,Skyy,Raspberry,750,0,no,,Qty was 0: imported as an empty bottle
+Vodka,Roche Taune,Huckleberry,750,1,yes,,Check brand spelling
+Vodka,Effen,Green Apple,750,0.25,no,,
+Vodka,Smirnoff,Vanilla,750,0.5,no,,
+Bourbon,High West,,750,0.9,no,,Fixed 'Bourbom'. Which High West bourbon?
+Bourbon,Bulleit,,750,0.33,no,,
+Irish whiskey,Jameson,,1000,0.75,no,,
+Irish whiskey,Teeling,Stout Cask,200,1,yes,,Brand spelling fixed (was Tealing)
+Rye whiskey,High West,Double Rye,750,0.33,no,,
+Single malt scotch,Ardbeg,,750,0.67,no,,
+Single malt scotch,Glenfiddich,15 Year,750,0.67,no,,
+Single malt scotch,Deanston,Various,,1,yes,Mini bottles,Size unknown for the 4 minis; are they sealed?
+Single malt scotch,Deanston,Various,,1,yes,Mini bottles,
+Single malt scotch,Deanston,Various,,1,yes,Mini bottles,
+Single malt scotch,Deanston,Various,,1,yes,Mini bottles,
+Welsh whisky,Dragon Fire,,200,0,no,,Qty 0 but fill 1/3: imported as empty. Correct?
+American whiskey,Seagram's 7,,750,1,yes,,
+Flavored whiskey,Porter's,Peach,750,0.67,no,,
+Flavored whiskey,Porter's,Apple,750,0.75,no,,
+Flavored whiskey,Buchanan's,Pineapple,750,0.9,no,,
+American whiskey,Tin Cup,,375,0,no,,Was 0 full: imported as an empty bottle
+Flavored whiskey,Fireball,Cinnamon,750,1,yes,,Merged with the other Fireball row as one product
+Flavored whiskey,Fireball,Cinnamon,750,0.75,no,,
+Canadian whisky,Pendleton,,375,0.5,no,,
+Mulled wine,Vin Glögg,,1000,1,yes,,
+Mulled wine,Christkindlmarkt,Regular,1000,1,yes,,
+Mulled wine,Christkindlmarkt,Regular,1000,1,yes,,
+Mulled wine,Christkindlmarkt,Regular,1000,1,yes,,
+Mulled wine,Christkindlmarkt,Blueberry,1000,1,yes,,
+Mulled wine,Christkindlmarkt,Blueberry,1000,1,yes,,
+Rosé wine,Sutter Home,Pink Moscato,750,1,yes,,
+Mead,Hive Winery,Summer Mead,375,1,yes,,
+Mead,Hive Winery,Liquid Sunshine Peach,750,1,yes,,Check: mead or fruit wine?
+Port,Ficklin,Tinta Port,750,1,yes,,
+White wine,Fetzer,Gewürztraminer,750,1,yes,,
+Red wine,Tisdale,Shiraz,750,1,yes,,
+Red wine,Ménage à Trois,Red Blend,750,1,yes,,
+White wine,Sunny with a Chance of Flowers,Chardonnay,750,1,yes,,
+White wine,Ménage à Trois,Pinot Grigio,750,1,yes,,
