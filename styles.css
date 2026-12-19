@@ -203,3 +203,40 @@ legend { color: var(--muted); font-size: 0.9rem; padding: 0 4px; }
   font-size: 0.9rem;
   z-index: 10;
 }
+
+/* ---------- Tabs ---------- */
+
+.tabs { display: flex; gap: 4px; background: var(--surface); padding: 4px; border-radius: var(--radius); margin-bottom: 8px; }
+.tabs button { flex: 1; border: none; background: none; color: var(--muted); font-weight: 600; }
+.tabs button.active { background: var(--surface-2); color: var(--accent); }
+
+/* ---------- Recipes ---------- */
+
+.badge.mocktail { background: #3a4f5a; }
+
+.ingredient-list { list-style: none; padding: 0; margin: 0; }
+.ingredient-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--surface-2);
+}
+.ingredient-list .amount { width: 72px; color: var(--accent); font-weight: 600; }
+.ingredient-list .ing-name { flex: 1; }
+.shop-button { padding: 4px 8px; background: none; }
+
+.tag { font-size: 0.7rem; color: var(--muted); border: 1px solid #4a3f38; border-radius: 4px; padding: 1px 5px; margin-left: 4px; }
+.instructions { white-space: pre-wrap; }
+
+/* One ingredient row in the recipe form */
+.ing-row { padding: 8px 0; border-bottom: 1px solid var(--surface-2); }
+.ir-line { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.ir-amount { width: 76px; }
+.ir-unit { width: 90px; }
+.toggle.small { font-size: 0.85rem; color: var(--muted); }
+#rf-add-row { margin-top: 10px; }
+
+.new-ingredient { margin-top: 12px; }
+.new-ingredient summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+.new-ingredient .stack { margin-top: 10px; }

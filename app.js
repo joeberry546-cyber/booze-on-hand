@@ -9,6 +9,8 @@
 //   5. Bottle details  the pop-up for one bottle
 //   6. Adding bottles  the "+" pop-up
 //   7. Little helpers
+//
+// The Recipes tab lives in recipes.js, which uses the helpers in here.
 // =====================================================================
 
 
@@ -29,10 +31,14 @@ const state = {
   bottles: [],            // every bottle, each with its product and ingredient attached
   openBottle: null,       // the bottle shown in the details pop-up
   draftRating: null,      // the star rating being edited in the pop-up
+  recipes: [],            // every recipe, with its ingredients attached (see recipes.js)
+  tab: "bottles",         // which tab is showing: "bottles" or "recipes"
 };
 
 // The order categories appear in on the page.
-const KIND_ORDER = ["spirit", "liqueur", "wine", "bitters", "syrup", "other"];
+const KIND_ORDER = ["spirit", "liqueur", "wine", "bitters", "syrup", "mixer", "other"];
+const KIND_LABELS = { spirit: "Spirits", liqueur: "Liqueurs", wine: "Wine", bitters: "Bitters",
+                      syrup: "Syrups", mixer: "Mixers (not tracked)", other: "Other" };
 
 
 // ---------------------------------------------------------------------
@@ -73,6 +79,21 @@ function showScreen(name) {
   $("#inventory-screen").hidden = name !== "inventory";
 }
 
+// The Bottles / Recipes tabs.
+document.querySelectorAll(".tabs button").forEach((tabButton) =>
+  tabButton.addEventListener("click", () => showTab(tabButton.dataset.tab))
+);
+
+function showTab(name) {
+  state.tab = name;
+  $("#bottles-view").hidden = name !== "bottles";
+  $("#recipes-view").hidden = name !== "recipes";
+  document.querySelectorAll(".tabs button").forEach((b) =>
+    b.classList.toggle("active", b.dataset.tab === name)
+  );
+  window.scrollTo(0, 0);
+}
+
 
 // ---------------------------------------------------------------------
 // 3. LOADING DATA
@@ -80,7 +101,7 @@ function showScreen(name) {
 
 async function loadEverything() {
   await loadIngredients();
-  await loadBottles();
+  await Promise.all([loadBottles(), loadRecipes()]);   // loadRecipes is in recipes.js
 }
 
 async function loadIngredients() {
@@ -336,6 +357,9 @@ $("#bd-delete").addEventListener("click", async () => {
 // ---------------------------------------------------------------------
 
 $("#add-button").addEventListener("click", () => {
+  // On the Recipes tab, the + button adds a recipe instead (see recipes.js).
+  if (state.tab === "recipes") return openRecipeForm(null);
+
   fillIngredientPicker();   // refresh, so brand suggestions include recent adds
   $("#add-form").reset();
   $("#add-dialog").showModal();
@@ -345,22 +369,8 @@ $("#add-close").addEventListener("click", () => $("#add-dialog").close());
 // Build the "What is it?" dropdown, grouped by kind, showing each
 // ingredient's path (e.g. "Whiskey › Scotch › Single malt scotch").
 function fillIngredientPicker() {
-  const tracked = state.ingredients.filter((i) => i.is_tracked);
-  const picker = $("#add-ingredient");
-  picker.innerHTML = `<option value="">Choose…</option>`;
-
-  for (const kind of KIND_ORDER) {
-    const inKind = tracked
-      .filter((i) => i.kind === kind)
-      .map((i) => ({ id: i.id, label: ingredientPath(i) }))
-      .sort((a, b) => a.label.localeCompare(b.label));
-    if (!inKind.length) continue;
-
-    const group = document.createElement("optgroup");
-    group.label = capitalize(kind);
-    for (const item of inKind) group.appendChild(new Option(item.label, item.id));
-    picker.appendChild(group);
-  }
+  // Only tracked ingredients: mixers never go in the inventory.
+  $("#add-ingredient").innerHTML = ingredientOptionsHTML({ includeMixers: false });
 
   // Suggest brands we already know, to keep spelling consistent.
   const brands = [...new Set(state.bottles.map((b) => b.product.brand).filter(Boolean))].sort();
@@ -417,6 +427,29 @@ $("#add-form").addEventListener("submit", async (event) => {
 // ---------------------------------------------------------------------
 // 7. LITTLE HELPERS
 // ---------------------------------------------------------------------
+
+// The <option>s for an ingredient dropdown, grouped by kind, each showing
+// its path (e.g. "Whiskey › Scotch › Single malt scotch").
+// Used by "Add a bottle" here and by the recipe form in recipes.js.
+function ingredientOptionsHTML({ includeMixers, selectedId = null }) {
+  let html = `<option value="">Choose…</option>`;
+  for (const kind of KIND_ORDER) {
+    if (kind === "mixer" && !includeMixers) continue;
+    const inKind = state.ingredients
+      .filter((i) => i.kind === kind && (includeMixers || i.is_tracked))
+      .map((i) => ({ id: i.id, label: ingredientPath(i) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+    if (!inKind.length) continue;
+
+    html += `<optgroup label="${KIND_LABELS[kind] || capitalize(kind)}">`;
+    for (const item of inKind) {
+      const selected = item.id === selectedId ? " selected" : "";
+      html += `<option value="${item.id}"${selected}>${esc(item.label)}</option>`;
+    }
+    html += `</optgroup>`;
+  }
+  return html;
+}
 
 // Walk up the ingredient tree to the top (e.g. Single malt scotch → Whiskey).
 function topCategory(ingredient) {

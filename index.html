@@ -15,6 +15,7 @@
   <!-- Our own code. "defer" means: run after the page's HTML has loaded. -->
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="recipes.js" defer></script>
 </head>
 <body>
 
@@ -40,6 +41,15 @@
       <button id="signout-button" class="link">Sign out</button>
     </header>
 
+    <!-- Tabs: switch between bottles and recipes -->
+    <nav class="tabs">
+      <button data-tab="bottles" class="active">Bottles</button>
+      <button data-tab="recipes">Recipes</button>
+    </nav>
+
+    <!-- ================= BOTTLES TAB ================= -->
+    <div id="bottles-view">
+
     <!-- Search and filters -->
     <div class="filters">
       <input id="search" type="search" placeholder="Search bottles…" aria-label="Search bottles">
@@ -63,7 +73,25 @@
     <!-- app.js fills this in with one group per category -->
     <main id="bottle-list"></main>
 
-    <button id="add-button" class="fab" aria-label="Add a bottle">＋</button>
+    </div>
+
+    <!-- ================= RECIPES TAB ================= -->
+    <div id="recipes-view" hidden>
+      <div class="filters">
+        <input id="recipe-search" type="search" placeholder="Search recipes or ingredients…" aria-label="Search recipes">
+        <div class="filter-row">
+          <select id="recipe-filter" aria-label="Filter recipes">
+            <option value="">All drinks</option>
+            <option value="cocktail">Cocktails</option>
+            <option value="mocktail">Mocktails</option>
+          </select>
+        </div>
+      </div>
+      <main id="recipe-list"></main>
+    </div>
+
+    <!-- The + button adds a bottle or a recipe, depending on the tab -->
+    <button id="add-button" class="fab" aria-label="Add">＋</button>
   </section>
 
   <!-- ============ BOTTLE DETAILS (a pop-up dialog) ============ -->
@@ -145,6 +173,84 @@
         <input name="purchased_on" type="date">
       </label>
       <button type="submit" class="primary">Add</button>
+    </form>
+  </dialog>
+
+  <!-- ============ RECIPE DETAILS (a pop-up dialog) ============ -->
+  <dialog id="recipe-dialog">
+    <div class="stack">
+      <header class="dialog-head">
+        <div>
+          <h2 id="rd-title"></h2>
+          <p id="rd-subtitle" class="muted"></p>
+        </div>
+        <button type="button" id="rd-close" class="link" aria-label="Close">✕</button>
+      </header>
+      <ul id="rd-ingredients" class="ingredient-list"></ul>
+      <p id="rd-garnish"></p>
+      <p id="rd-instructions" class="instructions"></p>
+      <div class="button-row">
+        <button type="button" id="rd-edit">Edit</button>
+      </div>
+      <button type="button" id="rd-delete" class="link danger">Delete this recipe</button>
+    </div>
+  </dialog>
+
+  <!-- ============ ADD / EDIT A RECIPE (a pop-up dialog) ============ -->
+  <dialog id="recipe-form-dialog">
+    <form id="recipe-form" class="stack">
+      <header class="dialog-head">
+        <h2 id="rf-heading">Add a recipe</h2>
+        <button type="button" id="rf-close" class="link" aria-label="Close">✕</button>
+      </header>
+      <label>Name
+        <input name="name" type="text" required>
+      </label>
+      <label class="toggle">
+        <input name="is_mocktail" type="checkbox"> This is a mocktail
+      </label>
+      <div class="two-col">
+        <label>Glass
+          <input name="glass" type="text" placeholder="e.g. Rocks glass">
+        </label>
+        <label>Garnish
+          <input name="garnish" type="text" placeholder="e.g. Lime wheel">
+        </label>
+      </div>
+
+      <fieldset>
+        <legend>Ingredients</legend>
+        <div id="rf-rows"></div>
+        <datalist id="unit-suggestions">
+          <option value="oz"><option value="dash"><option value="dashes"><option value="barspoon">
+          <option value="leaves"><option value="to top"><option value="slices">
+        </datalist>
+        <button type="button" id="rf-add-row">＋ Another ingredient</button>
+        <details class="new-ingredient">
+          <summary>Can't find an ingredient?</summary>
+          <div class="stack">
+            <label>New ingredient name
+              <input id="ni-name" type="text" placeholder="e.g. Elderflower liqueur">
+            </label>
+            <label>What kind?
+              <select id="ni-kind">
+                <option value="spirit">Spirit</option>
+                <option value="liqueur">Liqueur</option>
+                <option value="wine">Wine</option>
+                <option value="bitters">Bitters</option>
+                <option value="syrup">Syrup</option>
+                <option value="mixer">Mixer (not tracked in inventory)</option>
+              </select>
+            </label>
+            <button type="button" id="ni-add">Add ingredient</button>
+          </div>
+        </details>
+      </fieldset>
+
+      <label>Instructions
+        <textarea name="instructions" rows="4"></textarea>
+      </label>
+      <button type="submit" class="primary">Save recipe</button>
     </form>
   </dialog>
 
