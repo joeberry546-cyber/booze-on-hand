@@ -240,3 +240,41 @@ legend { color: var(--muted); font-size: 0.9rem; padding: 0 4px; }
 .new-ingredient { margin-top: 12px; }
 .new-ingredient summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
 .new-ingredient .stack { margin-top: 10px; }
+
+/* ---------- What can I make? ---------- */
+
+.recipe-status { text-align: right; }
+.badge.ready { background: #3f5a3a; }
+.badge.missing { background: #4a3f38; color: var(--muted); }
+
+.verdict { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); }
+.verdict.ready { background: #2f4a2c; }
+
+.mark { width: 16px; text-align: center; font-weight: 700; }
+.mark.have { color: #8fc27e; }
+.mark.lack { color: var(--danger); }
+.ingredient-list .amount { width: 64px; }
+
+/* ---------- Shopping list ---------- */
+
+.tabs .count { font-weight: normal; }
+
+.shopping-add { display: flex; gap: 8px; margin: 8px 0 16px; }
+.shopping-add input { flex: 1; }
+
+.shopping-items { list-style: none; padding: 0; margin: 0; }
+.shopping-items li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 4px 8px 4px 14px;
+  margin-bottom: 6px;
+}
+.shop-check { flex: 1; display: flex; align-items: center; gap: 12px; color: var(--text); font-size: 1rem; padding: 8px 0; cursor: pointer; }
+.shop-check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.shop-check .hint { display: block; font-size: 0.8rem; }
+.shopping-items li.done { opacity: 0.5; }
+.shopping-items li.done .shop-check > span { text-decoration: line-through; }
+#shopping-clear { margin-top: 8px; }

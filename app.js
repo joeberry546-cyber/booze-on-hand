@@ -10,7 +10,8 @@
 //   6. Adding bottles  the "+" pop-up
 //   7. Little helpers
 //
-// The Recipes tab lives in recipes.js, which uses the helpers in here.
+// The Recipes tab lives in recipes.js and the Shopping tab in shopping.js.
+// Both use the helpers in here.
 // =====================================================================
 
 
@@ -32,7 +33,8 @@ const state = {
   openBottle: null,       // the bottle shown in the details pop-up
   draftRating: null,      // the star rating being edited in the pop-up
   recipes: [],            // every recipe, with its ingredients attached (see recipes.js)
-  tab: "bottles",         // which tab is showing: "bottles" or "recipes"
+  shopping: [],           // the shopping list (see shopping.js)
+  tab: "bottles",         // which tab is showing: "bottles", "recipes" or "shopping"
 };
 
 // The order categories appear in on the page.
@@ -88,6 +90,8 @@ function showTab(name) {
   state.tab = name;
   $("#bottles-view").hidden = name !== "bottles";
   $("#recipes-view").hidden = name !== "recipes";
+  $("#shopping-view").hidden = name !== "shopping";
+  $("#add-button").hidden = name === "shopping";   // the list has its own add box
   document.querySelectorAll(".tabs button").forEach((b) =>
     b.classList.toggle("active", b.dataset.tab === name)
   );
@@ -101,7 +105,8 @@ function showTab(name) {
 
 async function loadEverything() {
   await loadIngredients();
-  await Promise.all([loadBottles(), loadRecipes()]);   // loadRecipes is in recipes.js
+  // loadRecipes is in recipes.js, loadShopping in shopping.js.
+  await Promise.all([loadBottles(), loadRecipes(), loadShopping()]);
 }
 
 async function loadIngredients() {
@@ -123,6 +128,8 @@ async function loadBottles() {
 
   state.bottles = data;
   drawList();
+  // Recipe badges depend on which bottles we have, so redraw those too.
+  if (state.recipes.length) drawRecipeList();
 }
 
 
@@ -307,23 +314,10 @@ $("#bd-save").addEventListener("click", async () => {
   loadBottles();
 });
 
-$("#bd-shop").addEventListener("click", async () => {
+$("#bd-shop").addEventListener("click", () => {
   const bottle = state.openBottle;
-
-  // Don't add it twice if it's already on the list.
-  const { data: existing } = await db
-    .from("shopping_list")
-    .select("id")
-    .eq("product_id", bottle.product_id)
-    .eq("is_done", false);
-  if (existing && existing.length) return toast("Already on the shopping list");
-
-  const { error } = await db.from("shopping_list").insert({
-    product_id: bottle.product_id,
-    ingredient_id: bottle.product.ingredient_id,
-  });
-  if (error) return showError(error);
-  toast("Added to the shopping list 🛒");
+  // addToShoppingList is in shopping.js.
+  addToShoppingList({ productId: bottle.product_id, ingredientId: bottle.product.ingredient_id });
 });
 
 $("#bd-another").addEventListener("click", async () => {
@@ -359,11 +353,18 @@ $("#bd-delete").addEventListener("click", async () => {
 $("#add-button").addEventListener("click", () => {
   // On the Recipes tab, the + button adds a recipe instead (see recipes.js).
   if (state.tab === "recipes") return openRecipeForm(null);
+  openAddBottle();
+});
 
+// Open "Add a bottle", optionally with the ingredient already chosen
+// (the shopping list uses that when you check off something you bought).
+function openAddBottle(ingredientId = null) {
   fillIngredientPicker();   // refresh, so brand suggestions include recent adds
   $("#add-form").reset();
+  if (ingredientId) $("#add-ingredient").value = ingredientId;
+  $("#add-form").elements.purchased_on.value = ingredientId ? todayISO() : "";
   $("#add-dialog").showModal();
-});
+}
 $("#add-close").addEventListener("click", () => $("#add-dialog").close());
 
 // Build the "What is it?" dropdown, grouped by kind, showing each

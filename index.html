@@ -16,6 +16,7 @@
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
   <script src="recipes.js" defer></script>
+  <script src="shopping.js" defer></script>
 </head>
 <body>
 
@@ -45,6 +46,7 @@
     <nav class="tabs">
       <button data-tab="bottles" class="active">Bottles</button>
       <button data-tab="recipes">Recipes</button>
+      <button data-tab="shopping">Shopping <span id="shopping-count" class="count"></span></button>
     </nav>
 
     <!-- ================= BOTTLES TAB ================= -->
@@ -82,12 +84,23 @@
         <div class="filter-row">
           <select id="recipe-filter" aria-label="Filter recipes">
             <option value="">All drinks</option>
+            <option value="ready">Can make now</option>
             <option value="cocktail">Cocktails</option>
             <option value="mocktail">Mocktails</option>
           </select>
         </div>
       </div>
       <main id="recipe-list"></main>
+    </div>
+
+    <!-- ================= SHOPPING TAB ================= -->
+    <div id="shopping-view" hidden>
+      <form id="shopping-add" class="shopping-add">
+        <input id="shopping-text" type="text" placeholder="Add anything… (limes, ice, Campari)" aria-label="Add to shopping list">
+        <button type="submit" class="primary">Add</button>
+      </form>
+      <ul id="shopping-items" class="shopping-items"></ul>
+      <button type="button" id="shopping-clear" class="link" hidden>Clear checked items</button>
     </div>
 
     <!-- The + button adds a bottle or a recipe, depending on the tab -->
@@ -186,7 +199,9 @@
         </div>
         <button type="button" id="rd-close" class="link" aria-label="Close">✕</button>
       </header>
+      <p id="rd-verdict" class="verdict"></p>
       <ul id="rd-ingredients" class="ingredient-list"></ul>
+      <button type="button" id="rd-add-missing">🛒 Add what's missing to the shopping list</button>
       <p id="rd-garnish"></p>
       <p id="rd-instructions" class="instructions"></p>
       <div class="button-row">

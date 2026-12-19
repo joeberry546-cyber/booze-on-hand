@@ -6,10 +6,11 @@
 // anything declared at the top level of one is visible in the other.
 //
 //   1. Loading recipes
-//   2. Drawing the recipe list
-//   3. Recipe details pop-up
-//   4. Add / edit recipe form
-//   5. Helpers
+//   2. What can I make?   matching recipes against your bottles
+//   3. Drawing the recipe list
+//   4. Recipe details pop-up
+//   5. Add / edit recipe form
+//   6. Helpers
 // =====================================================================
 
 
@@ -35,7 +36,43 @@ async function loadRecipes() {
 
 
 // ---------------------------------------------------------------------
-// 2. DRAWING THE RECIPE LIST
+// 2. WHAT CAN I MAKE?
+// ---------------------------------------------------------------------
+
+// Which ingredients do we have? For every bottle that isn't empty, count
+// its ingredient AND everything above it in the tree. So a bottle of
+// Ardbeg means we have "Single malt scotch", "Scotch" and "Whiskey", and
+// a recipe asking for any of those is happy.
+function availableIngredientIds() {
+  const have = new Set();
+  for (const bottle of state.bottles) {
+    if (bottle.fill_level <= 0) continue;
+    let ing = state.ingredientsById[bottle.product.ingredient_id];
+    while (ing) {
+      have.add(ing.id);
+      ing = state.ingredientsById[ing.parent_id];
+    }
+  }
+  return have;
+}
+
+// For one recipe: which tracked ingredients are missing, and which
+// untracked mixers you'll also need (those never block a recipe).
+// Optional ingredients are left out of both.
+function recipeStatus(recipe, have) {
+  const missing = [];
+  const alsoNeed = [];
+  for (const item of recipe.items) {
+    if (item.is_optional) continue;
+    if (!item.ingredient.is_tracked) alsoNeed.push(item.ingredient);
+    else if (!have.has(item.ingredient_id)) missing.push(item.ingredient);
+  }
+  return { missing, alsoNeed, ready: missing.length === 0 };
+}
+
+
+// ---------------------------------------------------------------------
+// 3. DRAWING THE RECIPE LIST
 // ---------------------------------------------------------------------
 
 $("#recipe-search").addEventListener("input", drawRecipeList);
@@ -44,8 +81,11 @@ $("#recipe-filter").addEventListener("change", drawRecipeList);
 function drawRecipeList() {
   const search = $("#recipe-search").value.trim().toLowerCase();
   const filter = $("#recipe-filter").value;
+  const have = availableIngredientIds();
 
   const visible = state.recipes.filter((recipe) => {
+    recipe.status = recipeStatus(recipe, have);   // remembered for the card and pop-up
+    if (filter === "ready" && !recipe.status.ready) return false;
     if (filter === "mocktail" && !recipe.is_mocktail) return false;
     if (filter === "cocktail" && recipe.is_mocktail) return false;
     if (search) {
@@ -70,6 +110,10 @@ function drawRecipeCard(recipe) {
     .map((item) => item.ingredient.name)
     .join(", ");
   const tag = recipe.is_mocktail ? `<span class="badge mocktail">Mocktail</span>` : "";
+  const { ready, missing } = recipe.status;
+  const status = ready
+    ? `<span class="badge ready">✓ Ready</span>`
+    : `<span class="badge missing">Missing ${missing.length}</span>`;
 
   return `
     <button class="bottle recipe-card" data-id="${recipe.id}">
@@ -77,6 +121,7 @@ function drawRecipeCard(recipe) {
         <strong>${esc(recipe.name)}</strong> ${tag}
         <span class="muted">${esc(summary)}</span>
       </div>
+      <div class="recipe-status">${status}</div>
     </button>`;
 }
 
@@ -87,7 +132,7 @@ $("#recipe-list").addEventListener("click", (event) => {
 
 
 // ---------------------------------------------------------------------
-// 3. RECIPE DETAILS POP-UP
+// 4. RECIPE DETAILS POP-UP
 // ---------------------------------------------------------------------
 
 let openRecipeId = null;
@@ -95,6 +140,7 @@ let openRecipeId = null;
 function openRecipe(id) {
   const recipe = state.recipes.find((r) => r.id === id);
   openRecipeId = id;
+  const have = availableIngredientIds();
 
   $("#rd-title").textContent = recipe.name;
   $("#rd-subtitle").textContent = [recipe.is_mocktail ? "Mocktail" : null, recipe.glass]
@@ -109,8 +155,16 @@ function openRecipe(id) {
         item.is_optional ? `<span class="tag">optional</span>` : "",
         item.ingredient.is_tracked ? "" : `<span class="tag">not tracked</span>`,
       ].join("");
+      // ✓ if you have it, ✗ if not, nothing for untracked mixers.
+      let mark = "";
+      if (item.ingredient.is_tracked) {
+        mark = have.has(item.ingredient_id)
+          ? `<span class="mark have" title="You have this">✓</span>`
+          : `<span class="mark lack" title="You don't have this">✗</span>`;
+      }
       return `
         <li>
+          ${mark}
           <span class="amount">${esc(amount)}</span>
           <span class="ing-name">${esc(item.ingredient.name)} ${tags}</span>
           <button type="button" class="shop-button" data-ingredient="${item.ingredient_id}"
@@ -124,6 +178,16 @@ function openRecipe(id) {
     : "";
   $("#rd-instructions").textContent = recipe.instructions || "";
 
+  // The "what can I make?" summary at the top.
+  const { missing, alsoNeed } = recipeStatus(recipe, have);
+  let verdict = missing.length
+    ? `You're missing ${missing.map((i) => i.name).join(", ")}.`
+    : "✓ You have all the bottles for this one!";
+  if (alsoNeed.length) verdict += ` Also need: ${alsoNeed.map((i) => i.name.toLowerCase()).join(", ")}.`;
+  $("#rd-verdict").textContent = verdict;
+  $("#rd-verdict").className = missing.length ? "verdict" : "verdict ready";
+  $("#rd-add-missing").hidden = missing.length === 0;
+
   $("#recipe-dialog").showModal();
 }
 
@@ -133,20 +197,18 @@ $("#rd-close").addEventListener("click", () => $("#recipe-dialog").close());
 $("#rd-ingredients").addEventListener("click", async (event) => {
   const button = event.target.closest(".shop-button");
   if (!button) return;
-  const ingredientId = Number(button.dataset.ingredient);
-  const name = state.ingredientsById[ingredientId].name;
+  await addToShoppingList({ ingredientId: Number(button.dataset.ingredient) });   // in shopping.js
+});
 
-  // Skip it if this ingredient is already waiting on the list.
-  const { data: existing } = await db
-    .from("shopping_list")
-    .select("id")
-    .eq("ingredient_id", ingredientId)
-    .eq("is_done", false);
-  if (existing && existing.length) return toast(`${name} is already on the shopping list`);
-
-  const { error } = await db.from("shopping_list").insert({ ingredient_id: ingredientId });
-  if (error) return showError(error);
-  toast(`Added ${name} to the shopping list 🛒`);
+// "Add what's missing" puts every missing bottle on the list at once.
+$("#rd-add-missing").addEventListener("click", async () => {
+  const recipe = state.recipes.find((r) => r.id === openRecipeId);
+  const { missing } = recipeStatus(recipe, availableIngredientIds());
+  let added = 0;
+  for (const ingredient of missing) {
+    if (await addToShoppingList({ ingredientId: ingredient.id, quiet: true })) added++;
+  }
+  toast(added ? `Added ${added} to the shopping list 🛒` : "Those are already on the shopping list");
 });
 
 $("#rd-edit").addEventListener("click", () => {
@@ -169,7 +231,7 @@ $("#rd-delete").addEventListener("click", async () => {
 
 
 // ---------------------------------------------------------------------
-// 4. ADD / EDIT RECIPE FORM
+// 5. ADD / EDIT RECIPE FORM
 // ---------------------------------------------------------------------
 
 let editingRecipeId = null;   // null when adding a new recipe
@@ -295,7 +357,7 @@ $("#recipe-form").addEventListener("submit", async (event) => {
 
 
 // ---------------------------------------------------------------------
-// 5. HELPERS
+// 6. HELPERS
 // ---------------------------------------------------------------------
 
 // 0.75 → "¾", 1.5 → "1½", 2 → "2". Leaves other numbers as they are.
