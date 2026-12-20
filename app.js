@@ -48,14 +48,18 @@ const KIND_LABELS = { spirit: "Spirits", liqueur: "Liqueurs", wine: "Wine", bitt
 // ---------------------------------------------------------------------
 
 // Supabase tells us whenever someone signs in or out (and once at startup).
-db.auth.onAuthStateChange((event, session) => {
-  if (session) {
-    showScreen("inventory");
-    // setTimeout lets Supabase finish its own work before we query.
-    setTimeout(loadEverything, 0);
-  } else {
-    showScreen("signin");
-  }
+// We only start listening once the whole page is ready (DOMContentLoaded),
+// so recipes.js, shopping.js and categories.js have all loaded first.
+document.addEventListener("DOMContentLoaded", () => {
+  db.auth.onAuthStateChange((event, session) => {
+    if (session) {
+      showScreen("inventory");
+      // setTimeout lets Supabase finish its own work before we query.
+      setTimeout(loadEverything, 0);
+    } else {
+      showScreen("signin");
+    }
+  });
 });
 
 $("#signin-form").addEventListener("submit", async (event) => {
@@ -187,13 +191,29 @@ function drawList() {
   $("#summary").textContent = `${onHand} bottles on hand` + (empty ? ` · ${empty} empty` : "");
 }
 
+// Each category is a <details> box you can tap to fold away. Which ones
+// you've folded is remembered on this device (in localStorage), so they
+// stay folded next time. While you're searching, everything opens up.
+const collapsed = new Set(JSON.parse(localStorage.getItem("collapsedGroups") || "[]"));
+
 function drawGroup(group) {
+  const searching = $("#search").value.trim() !== "";
+  const open = searching || !collapsed.has(group.top.name) ? "open" : "";
   return `
-    <section class="group">
-      <h2>${esc(group.top.name)} <span class="count">${group.bottles.length}</span></h2>
+    <details class="group" data-name="${esc(group.top.name)}" ${open}>
+      <summary><h2>${esc(group.top.name)} <span class="count">${group.bottles.length}</span></h2></summary>
       ${group.bottles.map(drawBottleCard).join("")}
-    </section>`;
+    </details>`;
 }
+
+// "toggle" doesn't bubble up like a click does, so listen in the capture phase.
+$("#bottle-list").addEventListener("toggle", (event) => {
+  const box = event.target;
+  if (!box.matches("details.group") || $("#search").value.trim()) return;
+  if (box.open) collapsed.delete(box.dataset.name);
+  else collapsed.add(box.dataset.name);
+  localStorage.setItem("collapsedGroups", JSON.stringify([...collapsed]));
+}, true);
 
 function drawBottleCard(bottle) {
   const p = bottle.product;
@@ -241,10 +261,20 @@ function openBottle(id) {
   $("#bd-subtitle").textContent = bottleDetails(bottle);
 
   setFillSlider(Math.round(bottle.fill_level * 100));
+  state.startingSliderValue = Number($("#bd-fill").value);   // see newFillLevel()
   $("#bd-location").value = bottle.location || "";
   $("#bd-notes").value = bottle.notes || "";
   $("#bd-rating-note").value = p.rating_note || "";
   drawStars();
+
+  // The "Edit bottle details" section (closed until you tap it).
+  fillIngredientPicker();   // also refreshes brand suggestions
+  $("#bd-edit-details").open = false;
+  $("#bd-ingredient").innerHTML = ingredientOptionsHTML({ includeMixers: false, selectedId: p.ingredient_id });
+  $("#bd-brand").value = p.brand || "";
+  $("#bd-flavor").value = p.flavor || "";
+  $("#bd-size").value = bottle.size_ml || "";
+  $("#bd-purchased").value = bottle.purchased_on || "";
 
   // History: every bottle we have (or had) of this same product.
   const all = state.bottles.filter((b) => b.product_id === bottle.product_id);
@@ -266,6 +296,13 @@ $("#bd-fill").addEventListener("input", (e) => setFillSlider(Number(e.target.val
 document.querySelectorAll(".quick-fill button").forEach((btn) =>
   btn.addEventListener("click", () => setFillSlider(Number(btn.dataset.fill)))
 );
+
+// The slider moves in 5% steps, so a bottle saved at 33% would show as 35%.
+// Only use the slider's value if you actually changed it.
+function newFillLevel(bottle) {
+  const pct = Number($("#bd-fill").value);
+  return pct === state.startingSliderValue ? bottle.fill_level : pct / 100;
+}
 
 function setFillSlider(pct) {
   $("#bd-fill").value = pct;
@@ -291,21 +328,55 @@ function drawStars() {
 
 $("#bd-save").addEventListener("click", async () => {
   const bottle = state.openBottle;
+  const p = bottle.product;
+
+  // Did the name change (what it is, brand or flavor)?
+  const ingredientId = Number($("#bd-ingredient").value) || p.ingredient_id;
+  const brand = $("#bd-brand").value.trim() || null;
+  const flavor = $("#bd-flavor").value.trim() || null;
+  let productId = bottle.product_id;
+
+  // (Exact comparison here, so fixing just the capitals still saves.)
+  if (ingredientId !== p.ingredient_id || brand !== p.brand || flavor !== p.flavor) {
+    // If another product already has that name, move this bottle there
+    // (so the two histories join up). Otherwise just fix this product's name.
+    const { data: candidates, error } = await db
+      .from("products")
+      .select("id, brand, flavor")
+      .eq("ingredient_id", ingredientId);
+    if (error) return showError(error);
+
+    const match = candidates.find((c) => c.id !== p.id && sameText(c.brand, brand) && sameText(c.flavor, flavor));
+    if (match) {
+      productId = match.id;
+    } else {
+      const { error: renameError } = await db
+        .from("products")
+        .update({ ingredient_id: ingredientId, brand, flavor })
+        .eq("id", p.id);
+      if (renameError) return showError(renameError);
+    }
+  }
 
   // Two updates: the bottle itself, and the product (for the rating).
   const bottleUpdate = db.from("bottles").update({
-    fill_level: Number($("#bd-fill").value) / 100,
+    product_id: productId,
+    size_ml: Number($("#bd-size").value) || null,
+    purchased_on: $("#bd-purchased").value || null,
+    fill_level: newFillLevel(bottle),
     location: $("#bd-location").value.trim() || null,
     notes: $("#bd-notes").value.trim() || null,
   }).eq("id", bottle.id);
 
-  const productUpdate = db.from("products").update({
+  // The rating belongs to the product. If the bottle just moved to another
+  // product, leave that product's own rating alone.
+  const productUpdate = productId !== p.id ? null : db.from("products").update({
     rating: state.draftRating,
     rating_note: $("#bd-rating-note").value.trim() || null,
-  }).eq("id", bottle.product_id);
+  }).eq("id", productId);
 
   // Promise.all runs both at the same time and waits for both.
-  const results = await Promise.all([bottleUpdate, productUpdate]);
+  const results = (await Promise.all([bottleUpdate, productUpdate])).filter(Boolean);
   const failed = results.find((r) => r.error);
   if (failed) return showError(failed.error);
 
@@ -393,8 +464,7 @@ $("#add-form").addEventListener("submit", async (event) => {
     .eq("ingredient_id", ingredientId);
   if (findError) return showError(findError);
 
-  const same = (a, b) => (a || "").toLowerCase() === (b || "").toLowerCase();
-  let product = candidates.find((p) => same(p.brand, brand) && same(p.flavor, flavor));
+  let product = candidates.find((p) => sameText(p.brand, brand) && sameText(p.flavor, flavor));
 
   // ...or create it if it's new.
   if (!product) {
@@ -493,6 +563,11 @@ function esc(text) {
   return String(text ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
   );
+}
+
+// True if two bits of text match, ignoring capitals (blank counts as blank).
+function sameText(a, b) {
+  return (a || "").toLowerCase() === (b || "").toLowerCase();
 }
 
 function capitalize(word) {

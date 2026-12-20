@@ -278,3 +278,37 @@ legend { color: var(--muted); font-size: 0.9rem; padding: 0 4px; }
 .shopping-items li.done { opacity: 0.5; }
 .shopping-items li.done .shop-check > span { text-decoration: line-through; }
 #shopping-clear { margin-top: 8px; }
+
+/* "Edit bottle details" in the bottle pop-up */
+.edit-details summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+.edit-details .stack { margin-top: 10px; }
+.small-note { font-size: 0.8rem; margin: 0; }
+
+/* ---------- Categories editor ---------- */
+
+.summary-row { display: flex; justify-content: space-between; align-items: center; }
+.summary-row #summary { margin: 4px 0 12px; }
+
+.cat-tree { list-style: none; padding: 0; margin: 0; }
+.cat-tree button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--surface-2);
+  border-radius: 0;
+  padding: 9px 4px;
+}
+.cat-tree button:hover { background: var(--surface-2); }
+.cat-tree .top { font-weight: 600; color: var(--accent); }
+.cat-tree .uses { color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+
+/* Fold-away category groups on the Bottles tab */
+details.group > summary { list-style: none; cursor: pointer; margin-bottom: 8px; }
+details.group > summary::-webkit-details-marker { display: none; }
+details.group > summary h2 { display: inline; }
+details.group > summary::before { content: "▸ "; color: var(--accent); }
+details.group[open] > summary::before { content: "▾ "; }

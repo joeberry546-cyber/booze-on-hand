@@ -17,6 +17,7 @@
   <script src="app.js" defer></script>
   <script src="recipes.js" defer></script>
   <script src="shopping.js" defer></script>
+  <script src="categories.js" defer></script>
 </head>
 <body>
 
@@ -70,7 +71,10 @@
       </div>
     </div>
 
-    <p id="summary" class="muted"></p>
+    <div class="summary-row">
+      <p id="summary" class="muted"></p>
+      <button type="button" id="categories-button" class="link">Categories</button>
+    </div>
 
     <!-- app.js fills this in with one group per category -->
     <main id="bottle-list"></main>
@@ -122,11 +126,11 @@
         <label for="bd-fill">How full? <strong id="bd-fill-label"></strong></label>
         <input id="bd-fill" type="range" min="0" max="100" step="5">
         <div class="quick-fill">
-          <button type="button" data-fill="100">Full</button>
-          <button type="button" data-fill="75">¾</button>
-          <button type="button" data-fill="50">½</button>
-          <button type="button" data-fill="25">¼</button>
           <button type="button" data-fill="0">Empty</button>
+          <button type="button" data-fill="25">¼</button>
+          <button type="button" data-fill="50">½</button>
+          <button type="button" data-fill="75">¾</button>
+          <button type="button" data-fill="100">Full</button>
         </div>
       </div>
 
@@ -142,6 +146,32 @@
         <div id="bd-stars" class="stars"></div>
         <textarea id="bd-rating-note" rows="2" placeholder="What did you think?"></textarea>
       </fieldset>
+
+      <!-- Fix mistakes: what it is, its name, size and purchase date -->
+      <details id="bd-edit-details" class="edit-details">
+        <summary>Edit bottle details</summary>
+        <div class="stack">
+          <label>What is it?
+            <select id="bd-ingredient"></select>
+          </label>
+          <label>Brand
+            <input id="bd-brand" type="text" list="brand-suggestions">
+          </label>
+          <label>Flavor or style
+            <input id="bd-flavor" type="text">
+          </label>
+          <div class="two-col">
+            <label>Size (mL)
+              <input id="bd-size" type="number" min="1">
+            </label>
+            <label>Bought on
+              <input id="bd-purchased" type="date">
+            </label>
+          </div>
+          <p class="muted small-note">Changing the name, brand or flavor fixes it for every bottle of this product.
+            If it now matches a product you already have, this bottle moves to that product's history.</p>
+        </div>
+      </details>
 
       <div class="history">
         <h3>History</h3>
@@ -266,6 +296,60 @@
         <textarea name="instructions" rows="4"></textarea>
       </label>
       <button type="submit" class="primary">Save recipe</button>
+    </form>
+  </dialog>
+
+  <!-- ============ CATEGORIES LIST (a pop-up dialog) ============ -->
+  <dialog id="cat-dialog">
+    <div class="stack">
+      <header class="dialog-head">
+        <h2>Categories</h2>
+        <button type="button" id="cat-close" class="link" aria-label="Close">✕</button>
+      </header>
+      <p class="muted small-note">Tap a category to rename, move, merge or delete it.</p>
+      <button type="button" id="cat-new">＋ New category</button>
+      <ul id="cat-tree" class="cat-tree"></ul>
+    </div>
+  </dialog>
+
+  <!-- ============ EDIT ONE CATEGORY (a pop-up dialog) ============ -->
+  <dialog id="cat-edit-dialog">
+    <form id="cat-form" class="stack">
+      <header class="dialog-head">
+        <h2 id="ce-heading">Edit category</h2>
+        <button type="button" id="ce-close" class="link" aria-label="Close">✕</button>
+      </header>
+      <p id="ce-usage" class="muted small-note"></p>
+      <label>Name
+        <input id="ce-name" type="text" required>
+      </label>
+      <label>Belongs under
+        <select id="ce-parent"></select>
+      </label>
+      <label>Kind
+        <select id="ce-kind">
+          <option value="spirit">Spirit</option>
+          <option value="liqueur">Liqueur</option>
+          <option value="wine">Wine</option>
+          <option value="bitters">Bitters</option>
+          <option value="syrup">Syrup</option>
+          <option value="mixer">Mixer (not tracked in inventory)</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+      <button type="submit" class="primary">Save</button>
+
+      <!-- Merge and delete only make sense for a category that already exists -->
+      <div id="ce-existing" class="stack">
+        <fieldset>
+          <legend>Merge into another category</legend>
+          <p class="muted small-note">Everything in this category (bottles, recipe ingredients,
+            shopping items, sub-categories) moves to the one you pick, and this one is deleted.</p>
+          <select id="ce-merge-target" aria-label="Merge into"></select>
+          <button type="button" id="ce-merge" style="margin-top:8px">Merge</button>
+        </fieldset>
+        <button type="button" id="ce-delete" class="link danger">Delete this category</button>
+      </div>
     </form>
   </dialog>
 

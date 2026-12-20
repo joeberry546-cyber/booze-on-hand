@@ -7,7 +7,7 @@ recipes, and (later) suggesting drinks and building a shopping list.
 
 | Piece | What it is |
 |---|---|
-| `index.html`, `app.js`, `recipes.js`, `shopping.js`, `styles.css`, `config.js` | The website itself (`app.js` is sign-in and the Bottles tab, `recipes.js` the Recipes tab, `shopping.js` the Shopping tab): plain HTML, CSS and JavaScript, no framework. Netlify serves these files. |
+| `index.html`, `app.js`, `recipes.js`, `shopping.js`, `categories.js`, `styles.css`, `config.js` | The website itself (`app.js` is sign-in and the Bottles tab, `recipes.js` the Recipes tab, `shopping.js` the Shopping tab, `categories.js` the Categories editor): plain HTML, CSS and JavaScript, no framework. Netlify serves these files. |
 | `supabase/migrations/` | The database, written as SQL. Each file is one change, applied in name order. Never edit an old one: add a new file instead. |
 | `data/` | One-time data from the old Google Sheet, cleaned up for import. |
 
